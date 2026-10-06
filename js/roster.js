@@ -4,7 +4,7 @@ window.Roster = (() => {
   const KEY = 'tin-can-roulette-roster-v1';   // old product name, kept so saved rosters survive the rename
   const CLASS_LIST = [
     ['Group 1', ['Emily Carter', 'Noah Brooks', 'Olivia Bennett', 'Liam Foster']],
-    ['Group 2', ['Ava Mitchell', 'Ethan Hayes', 'Grace Turner', 'Chloe Parker']],
+    ['Group 2', ['Ava Mitchell', 'Ethan Hayes', 'Grace Turner']],
     ['Group 3', ['Lucas Reed', 'Mia Collins', 'Owen Price', 'Ella Ward']],
     ['Group 4', ['Henry Cooper', 'Lily Morgan', 'Jack Sullivan', 'Zoe Griffin']],
   ];
@@ -18,7 +18,7 @@ window.Roster = (() => {
   const fresh = () => ({ groups: CLASS_LIST.map(([name, m], i) => ({ name, animal: ANIMAL_KEYS[i % ANIMAL_KEYS.length], members: m.map(n => ({ name: n, away: false })) })) });
   const copy = r => JSON.parse(JSON.stringify(r));
   const clean = s => String(s).replace(/^\s*(?:[-*•·–]|\d+[.)])\s+/, '').replace(/[,;]+\s*$/, '').replace(/\s+/g, ' ').trim();
-  const nameOf = s => { const n = clean(s).slice(0, 40); return /\p{L}/u.test(n) ? n : ''; };
+  const nameOf = s => { const n = ART.properName(clean(s)).slice(0, 40); return /\p{L}/u.test(n) && !ART.isRetired(n) ? n : ''; };
 
   // "Group 2", "Team Red", "Group 2: Henry Cooper". Korean class-list headers ("2조", "조 2") still parse and become "Group 2".
   const HEAD = /^((?:group|team|grp)(?![a-z])[^:：]*?|\d+\s*(?:조|팀|반)|(?:조|팀)\s*\d+)\s*(?:[:：]\s*(.*))?$/i;
@@ -43,7 +43,8 @@ window.Roster = (() => {
     r.groups = r.groups.map((g, i) => {
       let a = g.animal;
       if (!ANIMAL_KEYS.includes(a)) { a = free(used, i); used.add(a); }
-      return { name: String(g.name == null ? `Group ${i + 1}` : g.name), animal: a, members: (g.members || []).map(m => ({ name: String(m.name), away: !!m.away })) };
+      const members = (g.members || []).filter(m => !ART.isRetired(m.name)).map(m => ({ name: ART.properName(m.name), away: !!m.away }));
+      return { name: String(g.name == null ? `Group ${i + 1}` : g.name), animal: a, members };
     });
     return r;
   }
