@@ -61,18 +61,25 @@
   }
   function initPeer(hostId) {
     if (peer) peer.destroy();
-    if (typeof Peer === 'undefined') throw new Error('The connection library could not load. Reload this page');
-    peer = new Peer(hostId || undefined, peerOptions());
+    const relayUrl=window.LAST_CLASS_RELAY_URL;
+    const Transport=relayUrl?window.LastClassRelay?.Peer:window.Peer;
+    if (!Transport) throw new Error('The connection library could not load. Reload this page');
+    let hostKey;
+    if(relayUrl&&hostId){const key='lc-relay-key-'+hostId;hostKey=read(key)||uid();store(key,hostKey);}
+    peer = new Transport(hostId || undefined, {...peerOptions(),relayUrl,hostKey});
     peer.on('disconnected', () => {
       setConnection(false, 'Reconnecting');
       if (!peer.destroyed) setTimeout(() => { if (peer.disconnected) peer.reconnect(); }, 1500);
     });
+    peer.on('reconnected',()=>setConnection(true,isHost?'Room open':'Live'));
     peer.on('error', error => {
       if (error.type === 'peer-unavailable') {
         notice('The teacher’s room is not available. Check the code and keep their tab open');
         if (!room) endConnecting(); else scheduleReconnect();
       } else if (error.type === 'unavailable-id') {
         notice('This room is already open in another teacher tab. Use that tab or open a new room'); endConnecting();
+      } else if(error.type==='relay-network'){
+        notice(error.message,true);setConnection(false,'Connection interrupted');if(connecting)endConnecting();
       } else {
         notice('Could not connect. Check your connection; a different network may be needed if WebRTC is blocked');
         setConnection(false, 'Connection interrupted'); if (connecting) endConnecting();
@@ -88,10 +95,10 @@
     connecting = true; $('joinButton').disabled = true; $('createRoom').disabled = true;
     $('joinButton').textContent = 'Finding the clearing…';
     clearTimeout(connectionTimer);
-    connectionTimer=setTimeout(() => { if (connecting) { endConnecting(); notice('Connection is taking too long. Check the room code, then try again'); peer?.destroy(); } }, 22000);
+    connectionTimer=setTimeout(() => { if (connecting) { endConnecting(); notice(window.LAST_CLASS_RELAY_URL?'The classroom relay could not be reached. Keep the teacher’s tab open, check the room code, and allow '+new URL(window.LAST_CLASS_RELAY_URL).hostname+' on this network':'Direct connection timed out. This network may require a TURN relay; contact your teacher',true); peer?.destroy(); } }, 22000);
   }
   function send(connection, data) { if (connection?.open) { try { connection.send(data); } catch {} } }
-  function broadcast(data) { for (const connection of connections.values()) send(connection, data); }
+  function broadcast(data) { if(peer?.broadcast)peer.broadcast(data);else for (const connection of connections.values()) send(connection, data); }
   function publish() {
     if (!isHost || !room) return;
     store('lc-host', room);store('lc-host-'+room.code,room); const state = Model.snapshot(room);
@@ -331,10 +338,10 @@
   $('projectorMode').addEventListener('click',()=>window.open(projectorURL(),'last-class-projector','noopener'));
   $('copyProjector').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(projectorURL());notice('Projector link copied');}catch{notice(projectorURL(),true);}});
   function download(content,type,filename){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  $('backupRoom').addEventListener('click',()=>{if(isHost)download(JSON.stringify(room,null,2),'application/json','last-class-'+room.code+'-recovery.json');});
+  $('backupRoom').addEventListener('click',()=>{if(isHost){const backup={...room};if(window.LAST_CLASS_RELAY_URL)backup.relayRecovery={key:read('lc-relay-key-last-class-'+room.code)};download(JSON.stringify(backup,null,2),'application/json','last-class-'+room.code+'-recovery.json');}});
   $('restoreRoom').addEventListener('change',async()=>{
     const file=$('restoreRoom').files[0];if(!file)return;
-    try{if(file.size>2000000)throw new Error('The recovery file is too large');savedHost=Model.normalize(JSON.parse(await file.text()));store('lc-host-'+savedHost.code,savedHost);history.replaceState(null,'','?host='+savedHost.code);params.set('host',savedHost.code);$('createRoom').textContent='Recover '+savedHost.code;notice('Backup loaded. Select Recover to open the classroom');}catch(e){notice(e.message);}
+    try{if(file.size>2000000)throw new Error('The recovery file is too large');const backup=JSON.parse(await file.text()),recovery=backup.relayRecovery;delete backup.relayRecovery;savedHost=Model.normalize(backup);if(recovery?.key&&/^[a-zA-Z0-9_-]{20,100}$/.test(recovery.key))store('lc-relay-key-last-class-'+savedHost.code,recovery.key);store('lc-host-'+savedHost.code,savedHost);history.replaceState(null,'','?host='+savedHost.code);params.set('host',savedHost.code);$('createRoom').textContent='Recover '+savedHost.code;notice('Backup loaded. Select Recover to open the classroom');}catch(e){notice(e.message);}
   });
   function reopen() { if (isHost && confirm('Return to the clearing? Memories stay, and everyone votes again before departure.')) { Model.reopen(room); publish(); } }
   $('reopenRoom').addEventListener('click', reopen); $('cancelLaunch').addEventListener('click', reopen); $('returnRoom').addEventListener('click', reopen);
