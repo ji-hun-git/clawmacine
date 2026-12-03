@@ -91,8 +91,9 @@ window.LastClassWorld = function (canvas) {
       glow(578,78,28,'#efc88d23');glow(57,208,42,'#f1bc662b');
       for(const w of waves){c.globalAlpha=(Math.sin(t*.7+w.phase)+1)*.13;rect(c,'#afc9cc',w.x+Math.sin(t*.3+w.phase)*2,w.y,w.w,1);}c.globalAlpha=1;
       board(t);
-      const memories=(room?.players||[]).filter(p=>p.from&&p.games);
-      for(let i=0;i<memories.length;i++){const phase=Math.max(0,(time-(room?.launch?.startedAt||time))/1000),collect=cinematic?Math.min(1,phase/5):0;const px=289+(i%11)*12,py=288+Math.floor(i/11)*9;const age=Math.max(0,(time-(memories[i].submittedAt||0))/1000),pop=reduced?0:age<1.2?Math.sin(age*Math.PI/1.2)*9:0;const mx=Math.round(px+(352-px)*collect),my=Math.round(py+(275-py)*collect-pop);if(age<1.2)glow(mx,my,16,'#ebd6a333');paperRabbit(mx,my,memories[i].look);}
+      // Paper memories board during the countdown, then remain inside the rocket.
+      const memories=inFlight?[]:(room?.players||[]).filter(p=>p.from&&p.games);
+      for(let i=0;i<memories.length;i++){const phase=Math.max(0,(time-(room?.launch?.startedAt||time))/1000),collect=cinematic?Math.min(1,phase/5):0;if(collect>=1)continue;const px=289+(i%11)*12,py=288+Math.floor(i/11)*9;const age=Math.max(0,(time-(memories[i].submittedAt||0))/1000),pop=reduced?0:age<1.2?Math.sin(age*Math.PI/1.2)*9:0;const mx=Math.round(px+(352-px)*collect),my=Math.round(py+(275-py)*collect-pop);if(age<1.2)glow(mx,my,16,'#ebd6a333');paperRabbit(mx,my,memories[i].look);}
 
       for(const f of flies){c.globalAlpha=Math.max(0,Math.sin(t*.6+f.phase))*.65;const x=f.x+Math.sin(t*.25+f.phase)*6,y=f.y+Math.cos(t*.45+f.phase)*4;rect(c,'#d2dba4',x,y,1,1);}c.globalAlpha=1;
       for(const l of leaves){const x=(l.x+t*3)%W,y=l.y+Math.sin(t*.3+l.phase)*4;c.globalAlpha=.5;rect(c,'#8a9d76',x,y,2,1);}c.globalAlpha=1;
@@ -111,8 +112,6 @@ window.LastClassWorld = function (canvas) {
     }
     if(cinematic&&room?.phase!=='credits'){
       const y=inFlight?Math.max(125,280-flightProgress*185):280;rocket(352,y,t,inFlight||time>room.departedAt-((room?.launch?.flightMs||27000)*5/27),flight);
-      const count=room.players.filter(p=>p.from&&p.games).length;
-      for(let i=0;i<count;i++){const angle=t*.5+i*2.399,r=inFlight?25+Math.sin(i)*8:45+Math.sin(t+i)*4;paperRabbit(Math.round(352+Math.cos(angle)*r),Math.round(y+Math.sin(angle)*r*.5-i*.5));}
     }
     const local=room?.players.find(p=>p.id===me),mobile=innerWidth<760;
     const viewW=canvas.width,viewH=canvas.height;

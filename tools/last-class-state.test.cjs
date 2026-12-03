@@ -100,3 +100,23 @@ test('a v1 flight backup migrates without resetting its original launch time',()
  const copy=S.normalize(JSON.parse(JSON.stringify(r)));assert.equal(copy.launch.endAt,20000);assert.equal(copy.departedAt,1000);
  S.tick(copy,20000);assert.equal(copy.phase,'credits');assert.equal(copy.players[0].from,'A memory 1');
 });
+test('the teacher can launch an empty or unfinished class without any votes',()=>{
+ const empty=S.create('EMPTY123');assert.equal(S.launch(empty,'teacher',1000,true),true);assert.equal(empty.phase,'flight');assert.deepEqual(empty.voters,[]);
+ const r=S.create('EARLY123');S.join(r,token(1),'Still writing','p1');S.draft(r,'p1','An unfinished thought','');
+ S.launch(r,'teacher',1000,true);assert.equal(r.launch.missing,1);assert.equal(r.players[0].voted,false);assert.equal(r.players[0].draftFrom,'An unfinished thought');
+});
+test('the teacher can bypass a running countdown without restarting an existing flight',()=>{
+ const r=classRoom();S.openVote(r);S.vote(r,'p1',1000);S.vote(r,'p2',1000);S.vote(r,'p3',1000);
+ assert.equal(r.phase,'countdown');assert.equal(S.launch(r,'teacher',2000,true),true);assert.equal(r.phase,'flight');assert.equal(r.departedAt,2000);
+ assert.equal(r.launch.kind,'teacher');assert.ok(r.players.every(p=>p.voted));
+ const end=r.launch.endAt;assert.equal(S.launch(r,'teacher',3000,true),false);assert.equal(r.launch.endAt,end);
+});
+test('the teacher can relaunch from credits while keeping every saved memory',()=>{
+ const r=classRoom();S.launch(r,'teacher',1000,true);S.skip(r,2000);
+ const memories=r.players.map(p=>[p.id,p.look,p.from,p.games,p.voted]);assert.equal(S.launch(r,'teacher',3000,true),true);
+ assert.equal(r.phase,'flight');assert.deepEqual(r.players.map(p=>[p.id,p.look,p.from,p.games,p.voted]),memories);
+});
+test('a late countdown command cannot restart flight after its scheduled departure',()=>{
+ const r=classRoom();S.launch(r,'teacher',1000);const departedAt=r.departedAt,endAt=r.launch.endAt;
+ assert.equal(S.launch(r,'teacher',departedAt+500,true),false);assert.equal(r.phase,'flight');assert.equal(r.departedAt,departedAt);assert.equal(r.launch.endAt,endAt);
+});

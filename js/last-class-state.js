@@ -51,7 +51,8 @@
   function writing(r,id,value){const p=r.players.find(p=>p.id===id);if(!p||p.voted||!['gathering','voting'].includes(r.phase))return false;p.writing=value===true;touch(r);return true;}
   function openVote(r){if(r.phase!=='gathering')return false;const online=r.players.filter(p=>p.online);if(!online.length)throw new Error('Wait for at least one student to join');r.voters=online.map(p=>p.id);r.players.forEach(p=>p.voted=false);r.phase='voting';touch(r);return true;}
   function launch(r,kind='teacher',now=Date.now(),immediate=false){
-    if(['countdown','flight'].includes(r.phase))return false;
+    tick(r,now);
+    if(r.phase==='flight'||(r.phase==='countdown'&&!immediate))return false;
     const total=clamp(r.cinematicMs||44000,20000,90000),countdown=immediate?0:Math.round(total*17/44),flight=Math.round(total*27/44);
     r.launch={kind,startedAt:now,flightMs:flight,endAt:now+countdown+flight,missing:r.players.filter(p=>!p.from||!p.games).length};r.departedAt=now+countdown;r.phase=immediate?'flight':'countdown';r.credits=null;touch(r);return true;
   }

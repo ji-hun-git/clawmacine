@@ -247,6 +247,9 @@
     $('writeMemory').disabled = !connected || !!player?.voted || !['gathering', 'voting'].includes(room.phase);
     $('rabbitInteract').disabled = $('writeMemory').disabled;
     for(const id of ['launchNow','startCountdown'])$(id).disabled=!['gathering','voting'].includes(room.phase);
+    $('teacherLaunch').hidden=!isHost;
+    $('teacherLaunch').disabled=room.phase==='flight';
+    $('teacherLaunch').textContent=t(room.phase==='flight'?'Rocket in flight':room.phase==='credits'?'Launch rocket again':'Launch rocket now');
     $('previewEnding').disabled=['countdown','flight'].includes(room.phase);
     story(player);
     if (room.phase !== currentPhase) transition(room.phase);
@@ -268,8 +271,8 @@
     $('credits').hidden = phase !== 'credits';
     if (cinema || phase === 'credits') { $('notice').classList.remove('show');clearTimeout(noticeTimer);$('memoryDialog').close();journal(false); keys.clear(); heldDirection = pointerTarget = null; }
     if (phase === 'gathering'||phase==='voting') { stopEffects();startAmbience();$('sceneTitle').style.opacity = isHost ? '.55' : '0'; switchMusic(bgm); }
-    if (phase === 'countdown') { stopEffects(); $('sceneTitle').style.opacity = '0'; $('cinemaEyebrow').textContent = t(room.launch?.kind==='unanimous'?'EVERYONE SAID YES':'ONE LAST JOURNEY'); }
-    if (phase === 'flight') { const elapsed=Math.max(0,Date.now()+(room.offset||0)-room.departedAt);$('cinema').style.animationDuration=(room.launch?.flightMs||27000)+'ms';$('cinema').style.animationDelay=-elapsed+'ms';if(elapsed<6000)launchSound(); $('cinemaEyebrow').textContent = t('THE THINGS WE CARRY'); $('cinemaLine').textContent = t('Let’s take them with us'); $('cinemaSub').textContent = t('Every name. Every memory. Together.'); }
+    if (phase === 'countdown') { stopEffects();switchMusic(bgm); $('sceneTitle').style.opacity = '0'; $('cinemaEyebrow').textContent = t(room.launch?.kind==='unanimous'?'EVERYONE SAID YES':'ONE LAST JOURNEY'); }
+    if (phase === 'flight') { if(activeAudio===endingMusic)switchMusic(bgm);const elapsed=Math.max(0,Date.now()+(room.offset||0)-room.departedAt);$('cinema').style.animationDuration=(room.launch?.flightMs||27000)+'ms';$('cinema').style.animationDelay=-elapsed+'ms';if(elapsed<6000)launchSound(); $('cinemaEyebrow').textContent = t('THE THINGS WE CARRY'); $('cinemaLine').textContent = t('Let’s take them with us'); $('cinemaSub').textContent = t('Every name. Every memory. Together.'); }
     if (phase === 'credits') { stopEffects();buildCredits(); switchMusic(endingMusic); $('returnRoom').hidden = !isHost; }
   }
   function renderBoard() {
@@ -312,12 +315,13 @@
   });
   $('openVote').addEventListener('click', () => { try { Model.openVote(room); publish(); } catch (e) { notice(e.message); } });
   function teacherDeparture(immediate=false,preview=false){
-    if(!isHost||!room||['countdown','flight'].includes(room.phase))return;
+    if(!isHost||!room||room.phase==='flight'||(room.phase==='countdown'&&!immediate))return;
     const missing=room.players.filter(p=>!p.from||!p.games).length;
-    if(!preview&&!confirm((missing?missing+' students have not submitted both reflections. ':'')+'Depart by teacher decision? Submitted memories stay safe. This will not count as student consent.'))return;
+    if(!preview&&missing&&!confirm(missing+' students have not submitted both reflections. Launch anyway? Submitted memories stay safe. This will not count as student consent.'))return;
     Model.launch(room,preview?(room.players.length?'replay':'preview'):'teacher',Date.now(),immediate);publish();
   }
   $('launchNow').addEventListener('click',()=>teacherDeparture(true));
+  $('teacherLaunch').addEventListener('click',()=>teacherDeparture(true));
   $('startCountdown').addEventListener('click',()=>teacherDeparture(false));
   $('previewEnding').addEventListener('click',()=>teacherDeparture(false,true));
   $('skipCinematic').addEventListener('click',()=>{if(isHost){Model.skip(room);stopEffects();publish();}});
