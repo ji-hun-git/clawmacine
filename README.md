@@ -23,6 +23,26 @@ A third game, separate from the crane. Every name sits on a tile of a lit board.
 
 Under the board: **Edit names** (type a name on the last tile, or press × on a tile to remove it), **Clear marks**, **Load roster** (replace the board with the roster's names) and **Copy picks**. The board's names and marks are saved in the browser. The winner is drawn uniformly from the names still unmarked before the first light; in a test of 3,200 picks over 16 names every name came up between 183 and 224 times.
 
+## Last Class
+
+Choose **Last Class** beside Wheel, Race and Board, or open [`last-class.html`](last-class.html). This is a separate, live classroom room with original overhead pixel artwork inspired by the atmosphere of *To the Moon*: a little fenced clearing, a lighthouse, a paper rabbit and a shared chalkboard.
+
+1. **Teacher:** click **Open a class room**, then copy the student link. Keep this tab open on the projector. The teacher is an observer and is not counted in the student ballot.
+2. **Students:** follow the link, enter a name, and join. Walk with WASD, arrows, a click on the grass, or the phone's directional pad. Click the chalkboard or press **E** to walk over and write. **Write on the chalkboard** is also available without walking for keyboard and touch access.
+3. Complete **From this class** and **I describe Games as**. Writing is visible live on **Read our chalkboard**, including unfinished drafts. **Leave this memory** commits both sentences. Each sentence has a 280-character limit. Saved memories remain editable until that student votes.
+4. When the whole class is present, the teacher opens the final vote. This freezes the group being asked to vote. Students open their writing and choose **Save & vote for the moon**. A disconnected student's ballot stays required; the teacher can reopen the room or explicitly remove someone, which also reopens voting. There is no automatic launch while students are still joining.
+5. When everyone in the frozen group votes, an eight-second countdown starts. The class's paper memories gather around a rocket, the rocket rises, and the scene fades to black. There is **no landing scene**. Students' names and committed sentences slowly scroll sideways over black. Pause, drag/scroll sideways, or save the memories as UTF-8 text. Reduced-motion devices begin the memory film paused.
+
+The provided **To the Moon – Main Theme** loops in the clearing. It crossfades to the provided **For River – Piano (Johnny's Version)** during the final fade; that track loops through the ending. The projector plays music after the teacher clicks to open the room; students can opt into their own audio. Music may need a second tap if the browser blocks playback. The projector's controls include volume and a replacement local audio file. Rocket rumble and countdown chimes are synthesized with Web Audio.
+
+### Live connections and recovery
+
+The mode works on GitHub Pages without a custom application server. PeerJS 1.5.5 is vendored under `lib/` with its MIT license. The default [PeerJS Cloud service](https://peerjs.com/server/cloud) handles discovery; browser WebRTC connections carry the room data. Some campus networks block WebRTC or need a TURN relay. `js/last-class-config.js` documents optional self-hosted signaling / ICE configuration. Test student connections on the classroom network before the session. Rooms accept up to 40 students; the teacher broadcasts positions at up to 10 Hz.
+
+The teacher's room and each student's identity/draft are saved in that tab's `sessionStorage`, not to a cloud database. Refresh the teacher's tab, then choose **Resume class room**: saved memories return, the vote reopens, and students reconnect. A student refresh rejoins the same identity after they click **Enter the clearing**. Closing the teacher's tab ends live hosting. **Save everyone's memories** downloads a copy before you leave. Anyone with the shared room link can join while gathering and read the chalkboard.
+
+Run the state-machine tests with `node --test tools/last-class-state.test.cjs`. Serve the folder over HTTP for local testing, for example `python -m http.server 8765`, rather than opening `last-class.html` as a `file:` URL. No application build step is needed.
+
 ## Keys
 
 | Key | What it does |
