@@ -341,7 +341,7 @@
   });
   function exportMemories() {
     if (!room) return;
-    const text = 'LAST CLASS · ' + room.code + '\n\n' + room.players.filter(p => p.from && p.games).map(p => `${p.name}\nFrom this class: ${p.from}\nI describe Games as: ${p.games}`).join('\n\n');
+    const text = 'LAST CLASS · ' + room.code + '\n\n' + room.players.filter(p => p.from && p.games).map(p => `${p.name}\nFrom this class...\n${p.from}\nI describe Games as...\n${p.games}`).join('\n\n');
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = 'last-class-memories.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

@@ -11,7 +11,7 @@ window.LastClassWorld = function (canvas) {
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const rect=(g,color,x,y,w,h)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const display=new Map(),atlases=new Map();
+  const display=new Map();
   let room=null,me=null,pixelScale=2,ox=0,oy=0,dpr=1,previous=performance.now();
   const sprite=LastClassBunnies.sprite,lookOf=LastClassBunnies.look;
   const stars=Array.from({length:58},()=>({x:random()*W,y:random()*88,phase:random()*7}));
@@ -36,7 +36,7 @@ window.LastClassWorld = function (canvas) {
     for(let i=0;i<12;i++){rect(c,'#5c593f',280+i*12,200,6,1);rect(c,'#a38c60',280+i*12,251,8,1);}
     for(const x of [278,424]){rect(c,'#8b9485',x,199,3,3);rect(c,'#d0c19a',x,199,1,1);rect(c,'#8b9485',x,249,3,3);}
     rect(c,'#b29b6b',275,252,156,3);rect(c,'#756a51',275,255,156,2);rect(c,'#dfdfc4',395,250,9,2);rect(c,'#c49d8c',407,250,4,2);rect(c,'#586b5d',287,249,10,3);
-    c.font='5px "Gowun Dodum",sans-serif';c.textAlign='left';c.fillStyle='#dbe1c4';c.fillText('From this class',289,213);c.fillText('I describe Games as',289,233);
+    c.font='5px "Gowun Dodum",sans-serif';c.textAlign='left';c.fillStyle='#dbe1c4';c.fillText('From this class...',289,213);c.fillText('I describe Games as...',289,233);
     const written=(room?.players||[]).filter(p=>p.draftFrom||p.from),p=written[Math.floor(t/7)%written.length];
     c.fillStyle='#afc3a9';c.fillText(p?(p.name+': '+(p.draftFrom||p.from)).slice(0,40):'A little of what we take with us…',289,222);
     c.fillText(p?(p.draftGames||p.games||'…').slice(0,40):'Walk closer, and leave your words',289,242);
