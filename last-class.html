@@ -12,24 +12,26 @@
     <canvas id="world" width="720" height="440" aria-label="A moonlit pixel-art clearing beside a lighthouse. Click or use the arrow keys to walk" tabindex="0"></canvas>
     <header class="lc-header">
       <a href="index.html" class="back">← Game modes</a>
-      <div class="chapter"><span>ONE LAST MEMORY</span><h1>Last Class</h1></div>
-      <div class="top-actions"><button id="musicToggle" aria-pressed="false">♫ Music off</button><button id="fullscreen" aria-label="Full screen">⛶</button></div>
+      <div class="chapter"><span>A MEMORY FOR THE MOON</span><h1>Last Class</h1></div>
+      <div class="top-actions"><button id="languageToggle">한국어</button><button id="journalToggle" hidden aria-expanded="false" aria-controls="roomPanel">▤ Class journal</button><button id="musicToggle" aria-pressed="false">♫ Music off</button><button id="fullscreen" aria-label="Full screen">⛶</button></div>
     </header>
-    <div class="scene-title" id="sceneTitle"><span>CHAPTER 09</span><h2>Before we go</h2><p>Some things stay with us, even when the game ends</p></div>
+    <div class="scene-title" id="sceneTitle"><span>THE FINAL CHAPTER</span><h2>Last Class</h2><p>Before we go<br>One more memory, together</p><span class="title-rule"></span></div>
 
     <section class="entry" id="entry" aria-labelledby="entryTitle">
-      <p class="eyebrow">A MEMORY FOR THE MOON</p><h2 id="entryTitle">One more moment,<br>together</h2>
-      <p>Leave a little of this class here<br>Take a little of it with you</p>
+      <p class="eyebrow">THE CLEARING</p><h2 id="entryTitle">We saved a place for you</h2>
+      <p>The sea is quiet tonight<br>Tell us your name, and come a little closer</p>
       <form id="joinForm">
         <label for="studentName">Your name</label><input id="studentName" maxlength="32" autocomplete="name" required placeholder="The name we know you by">
         <label for="roomCode">Room code</label><input id="roomCode" maxlength="8" pattern="[A-Za-z0-9]{8}" autocapitalize="characters" autocomplete="off" required placeholder="8 letters from your teacher">
         <button class="primary" id="joinButton">Enter the clearing <span>→</span></button>
       </form>
-      <div class="entry-or"><span>FOR THE TEACHER</span><button id="createRoom">Open a class room</button></div>
+      <div class="entry-or"><span>FOR THE TEACHER</span><button id="createRoom">Begin a last class</button></div>
       <p class="entry-note">Keep the teacher’s tab open while everyone is here</p>
+      <label class="restore-file">Recover a classroom backup<input id="restoreRoom" type="file" accept=".json,application/json"></label>
     </section>
 
     <aside class="room-panel" id="roomPanel" hidden>
+      <div class="journal-heading"><h2>Class journal</h2><button id="closeJournal" aria-label="Close class journal">×</button></div>
       <div class="room-heading"><p class="eyebrow">OUR LAST CLASS</p><span id="connectionState" role="status">Connecting</span></div>
       <div id="hostControls" hidden>
         <div class="room-code"><span>JOIN OUR CLEARING</span><strong id="shareCode"></strong></div>
@@ -40,26 +42,42 @@
       <ul id="playerList" aria-label="Students in the clearing"></ul>
       <div id="teacherActions" hidden>
         <button id="openVote" class="primary">Everyone’s here · open final vote</button>
+        <button id="startCountdown" class="line-button">Begin the departure sequence</button>
+        <button id="launchNow" class="line-button">Launch now — teacher decision</button>
+        <button id="previewEnding" class="line-button">Preview / replay the ending</button>
         <button id="reopenRoom" class="line-button" hidden>Reopen the clearing / cancel departure</button>
+        <button id="projectorMode" class="line-button">Open a clean projector screen ↗</button>
+        <button id="copyProjector" class="line-button">Copy projector link</button>
+        <label class="setting-check"><input id="teacherWalk" type="checkbox"> Walk with the class</label>
+        <details class="audio-settings"><summary>Classroom &amp; cinematic settings</summary><label for="roomCapacity">Room capacity (up to 200)</label><input id="roomCapacity" type="number" min="1" max="200" value="80"><label for="cinematicSeconds">Departure sequence in seconds</label><input id="cinematicSeconds" type="number" min="20" max="90" value="44"><button id="saveRoomSettings" class="line-button">Apply settings</button><p>Large classes depend on the host device and network</p></details>
         <details class="audio-settings"><summary>Music for the projector</summary><label for="songFile">Choose another song</label><input id="songFile" type="file" accept="audio/*"><label for="musicVolume">Volume</label><input id="musicVolume" type="range" min="0" max="1" step=".05" value=".55"><p>The supplied main theme plays on this device<br>Students can turn on their own music</p></details>
+        <label class="audio-label" for="effectsVolume">Sound effects</label><input id="effectsVolume" type="range" min="0" max="1" step=".05" value=".5">
         <button id="exportMemories" class="line-button">Save everyone’s memories ↓</button>
+        <button id="backupRoom" class="line-button">Download a full recovery backup ↓</button>
       </div>
       <div id="studentActions" hidden><button id="writeMemory" class="primary">Write on the chalkboard <span>✧</span></button><p id="studentHint">Click the grass to walk, or use WASD / arrow keys</p></div>
       <button id="readBoard" class="line-button">Read our chalkboard ↗</button>
       <p id="voteStatus" class="vote-status" role="status"></p>
     </aside>
 
-    <div class="walk-hint" id="walkHint" hidden><span>↑ ← ↓ →</span> Walk to the chalkboard <button id="rabbitInteract">E · Write on the board</button></div>
+    <section class="story-box" id="storyBox" hidden aria-label="Your next moment">
+      <div class="portrait-frame"><canvas id="portrait" width="44" height="48" aria-label="Your rabbit character"></canvas></div>
+      <div class="story-copy"><span id="storySpeaker">THE LAST CLASS</span><p id="storyLine">There is still a little time before we go</p><small id="storyProgress"></small></div>
+      <div class="story-actions"><button id="primaryAction">Walk to the chalkboard</button><button id="secondaryAction">Read our words</button></div>
+    </section>
+
+    <div class="walk-hint" id="walkHint" hidden><span>W A S D / ↑ ↓ ← →</span><button id="rabbitInteract">E · Chalkboard</button><span>or click to walk</span></div>
     <div class="mobile-pad" id="mobilePad" hidden aria-label="Movement controls"><button data-direction="up" aria-label="Walk up">↑</button><button data-direction="left" aria-label="Walk left">←</button><button data-direction="down" aria-label="Walk down">↓</button><button data-direction="right" aria-label="Walk right">→</button></div>
     <p id="notice" role="status" aria-live="polite"></p>
 
     <dialog id="memoryDialog" aria-labelledby="memoryTitle">
       <form id="memoryForm">
         <button type="button" id="closeMemory" class="close-dialog" aria-label="Close memory">×</button>
-        <p class="eyebrow">OUR CLASSROOM CHALKBOARD</p><h2 id="memoryTitle">Before we go, one last thing</h2><p class="dialog-intro">Your writing appears live on our shared chalkboard</p>
+        <p class="eyebrow">OUR CLASSROOM CHALKBOARD</p><h2 id="memoryTitle">Before we go, one last thing</h2><p class="dialog-intro">Submitted words appear with your name and bunny in our ending<br>Your draft stays private unless you choose to share it live</p>
         <div id="myWriting">
-        <label for="fromClass">From this class</label><textarea id="fromClass" maxlength="280" rows="3" required placeholder="I’ll take with me…"></textarea>
-        <label for="describeGames">I describe Games as</label><textarea id="describeGames" maxlength="280" rows="3" required placeholder="In my own words…"></textarea>
+        <label for="fromClass">From this class...</label><textarea id="fromClass" maxlength="280" rows="3" required placeholder="I’ll take with me…"></textarea>
+        <label for="describeGames">I describe Games as...</label><textarea id="describeGames" maxlength="280" rows="3" required placeholder="In my own words…"></textarea>
+        <label class="setting-check"><input id="shareDraft" type="checkbox"> Share my draft live on the board</label>
         <div class="dialog-foot"><small>Your words will appear in our ending<br>You can edit until you vote</small><button id="saveMemory" class="primary">Leave this memory →</button></div>
         </div>
         <section class="board-wall" aria-labelledby="boardWallTitle"><h3 id="boardWallTitle">Written here, together</h3><div id="boardWall"></div></section>
@@ -70,11 +88,13 @@
       <div class="letterbox top"></div><div class="letterbox bottom"></div>
       <div class="cinema-copy"><span id="cinemaEyebrow">ALL MEMORIES ABOARD</span><h2 id="cinemaLine">Shall we go?</h2><p id="cinemaSub">One classroom, one last journey</p></div>
       <button id="cancelLaunch" hidden>Cancel departure</button>
+      <button id="skipCinematic" hidden>Skip to our memories →</button>
+      <button id="cinemaSound">♫ Sound / M</button>
     </section>
     <section class="credits" id="credits" hidden aria-label="Memories from our last class">
       <header><p class="eyebrow">FROM THIS CLASS, TO THE MOON</p><h2>What we take with us</h2><p>Our game ends here<br>The things it gave us don’t</p></header>
       <div class="memory-film" id="memoryFilm" tabindex="0" aria-label="Student memories. Scroll sideways or pause the film to read"><div class="memory-track" id="memoryTrack"></div></div>
-      <footer><span>THANK YOU FOR PLAYING, TOGETHER</span><div><button id="pauseCredits" aria-pressed="false">Pause memories</button><button id="saveEnding">Save memories ↓</button><button id="returnRoom" hidden>Return to the clearing</button></div></footer>
+      <footer><span>THANK YOU FOR PLAYING, TOGETHER</span><div><button id="previousMemory" hidden>← Previous</button><button id="pauseCredits" aria-pressed="false">Pause memories</button><button id="nextMemory" hidden>Next →</button><label id="creditsSpeedLabel" hidden>Speed <input id="creditsSpeed" type="range" min=".25" max="3" step=".25" value="1"><output id="creditsSpeedValue">1×</output><span id="endingEstimate"></span></label><button id="replayCredits" hidden>Replay</button><button id="saveEnding">Save memories ↓</button><button id="endingSound">♫ Sound / M</button><button id="returnRoom" hidden>End / return</button></div></footer>
     </section>
   </main>
   <audio id="bgm" src="assets/audio/to-the-moon-main-theme.mp3" loop preload="none"></audio>
@@ -82,7 +102,9 @@
   <script src="lib/peerjs.min.js"></script>
   <script src="js/last-class-config.js"></script>
   <script src="js/last-class-state.js"></script>
+  <script src="js/last-class-bunnies.js"></script>
   <script src="js/last-class-world.js"></script>
+  <script src="js/last-class-i18n.js"></script>
   <script src="js/last-class.js"></script>
 </body>
 </html>
