@@ -69,7 +69,9 @@
     broadcast(data){this.queue('*',data);}
     async poll(){
       if(this.destroyed||this.polling||(!this.host&&!this.connection?.open))return;
-      this.polling=true;const started=Date.now(),session=this.id,batch=this.pending.splice(0,30);
+      this.polling=true;const started=Date.now(),session=this.id,batch=[];let bytes=0;
+      // Recovery welcomes contain a full class snapshot. Bound UTF-8 bytes as well as packet count.
+      while(this.pending.length&&batch.length<30){const size=new TextEncoder().encode(JSON.stringify(this.pending[0])).length;if(batch.length&&bytes+size>1500000)break;bytes+=size;batch.push(this.pending.shift());}
       try{
         const result=await this.request('poll',{id:this.id,boot:this.boot,cursor:this.cursor,messages:batch});
         if(this.destroyed||session!==this.id)return;
