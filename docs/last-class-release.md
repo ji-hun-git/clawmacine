@@ -42,7 +42,7 @@ Screenshots are delivered with the task's local output report, including gamepla
 
 - Wi-Fi + mobile data on separate real devices, actual lecture-room NAT/firewalls, browser OS audio output and physical projector hardware were not tested here.
 - 200 is a configurable room limit, not validated simultaneous network capacity. Live load evidence ends at 42 students.
-- The teacher is still the WebRTC authority. Browser-local persistence and recovery backups protect state; there is no deployed always-on WebSocket/database service or automatic host failover. New arrivals need the teacher to be connected.
+- The teacher remains authoritative. The HTTPS relay transports messages through a temporary D1 mailbox; browser-local persistence and recovery backups protect the lasting record. There is no automatic host failover. New arrivals need the teacher to be connected.
 - Private drafts persist on the student's device. Clearing that device's browser storage removes those private drafts; submitted writing is in the teacher state and recovery export.
 - The original map is a baked custom illustration with separate collision/animation layers, not an editable RPG Maker tile set. Asset provenance and exact generation prompt: [art notes](../assets/last-class/README.md).
 - Background-tab logic uses saved absolute times and interval checks. Real mobile OS process suspension remains outside these desktop-browser tests.
@@ -57,3 +57,14 @@ After Pages publishes, repeat new-asset/script loading, live host creation, a di
 - Empty rooms can launch; incomplete writing only requires acknowledging the unfinished count. Votes are never fabricated. Completed reflections and identities survive relaunch.
 - Removed the orbiting paper-rabbit loop from the flight renderer. Paper memories gather and board before takeoff, then stay inside the rocket.
 - Browser checks: empty launch, zero-vote launch with one incomplete student, countdown bypass, relaunch with preserved memories, student-hidden controls, mobile placement and journal close access. Early/mid-flight screenshots showed no orbiting bunny. No JavaScript page errors in these checks.
+
+## Cross-network connection repair — 2026-12-03
+
+- User confirmed that the page loaded on other PCs/networks but joining timed out. The old default relied on PeerJS signaling plus direct WebRTC without a working TURN relay. Such signaling does not ensure a usable data connection through NAT/firewalls.
+- Added an HTTPS mailbox relay on Sites/Cloudflare Workers with D1. Last Class uses it by default. The teacher still validates all commands and owns the lasting state. Other game modes retain their original transports.
+- Client batches requests at a target 200 ms interval, coalesces snapshots/motion, retries exact message IDs, and backs off during outages. The server deduplicates retries and separates private mailboxes, teacher credentials and public broadcast delivery. Reloading the teacher changes its generation; students reintroduce themselves using their existing private reconnect token.
+- New full recovery backups carry the relay ownership key separately from the room object. Restore removes that field before normalizing/publication. No recovery key is included in public game snapshots or student links.
+- Browser QA with the WebRTC constructor deliberately disabled: teacher creation, separate-context student join, movement, editable physical chalkboard, Korean reflection save, temporary offline recovery, teacher reload, read-only projector, synchronized immediate launch and return. Wrong room codes produced actionable messages. A forged teacher key returned HTTP 401.
+- Load QA used 42 live HTTPS clients on this execution machine, including heartbeat messages. All 42 saved reflections. A fresh teacher browser restored the backup and recovered 42 online identities and all 42 memories. These remain simulated clients, not 42 physical computers.
+- Six protocol tests cover unauthorized access, mailbox privacy, request deduplication, lost join-response cursor recovery, teacher generations, expiry and CORS. All six plus the existing 19 model tests passed. Worker ESM artifact validation passed.
+- Public deployment verification must still confirm hosted D1 provisioning and live HTTPS joining. Actual two-device tests across different physical networks are still unverified; a network blocking the relay hostname can still prevent access.
