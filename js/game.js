@@ -228,6 +228,7 @@
   }
   [['#modeWheel', 'wheel'], ['#modeRace', 'race'], ['#modeBoard', 'board']].forEach(([id, m]) =>
     $(id).addEventListener('click', e => { setMode(m); release(e.currentTarget); }));
+  $('#modeLast').addEventListener('click', () => { location.href = 'last-class.html'; });
 
   // board tools: edit in place; the two destructive ones need a second, real click
   function shuffleBoard() {
