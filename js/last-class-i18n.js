@@ -2,7 +2,7 @@
 window.LastClassI18N=(()=>{
   let lang='en';try{lang=localStorage.getItem('rcc-lang')==='ko'?'ko':'en';}catch{}
   const dictionary={
-    'offline':'오프라인','✓ aboard':'✓ 준비 완료','memory saved':'기록 완료','wandering':'산책 중','EVERYONE SAID YES':'모든 마음이 준비됐어요','ONE LAST JOURNEY':'마지막 여행','Resume class room':'교실 이어가기','THE LAST CLASS':'마지막 수업','THE KEEPER OF THIS CLASS':'마지막 수업을 함께하는 선생님',
+    'offline':'오프라인','✓ aboard':'✓ 준비 완료','memory saved':'기록 완료','wandering':'산책 중','EVERYONE SAID YES':'모든 마음이 준비됐어요','ONE LAST JOURNEY':'마지막 여행','Resume class room':'교실 이어가기','Launch rocket now':'지금 로켓 발사','Launch rocket again':'로켓 다시 발사','Rocket in flight':'로켓 비행 중','THE LAST CLASS':'마지막 수업','THE KEEPER OF THIS CLASS':'마지막 수업을 함께하는 선생님',
     'One last lesson, under the same sky\nInvite everyone into the clearing':'같은 하늘 아래, 마지막 수업\n모두를 이 작은 교실로 초대해요',
     'We will leave when every voice is ready\nLet everyone finish in their own time':'모든 마음이 준비되면 떠나요\n각자의 문장을 마칠 때까지 기다려요',
     'Your words are safe with us\nStay a little longer, until everyone is ready':'남긴 문장은 소중히 간직할게요\n모두가 준비될 때까지 조금만 더 함께해요',
