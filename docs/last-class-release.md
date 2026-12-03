@@ -6,7 +6,7 @@ Verified on 2026-12-03 using installed desktop Chrome, Playwright, the real Peer
 
 | Area | Evidence / result |
 |---|---|
-| Authoritative model | 15 Node tests: voting, disconnects, explicit removal/exclusion, capacity, private tokens, bounded movement, drafts, consent locks, appearance persistence, teacher launch idempotence, recovery, timeline progression, credits controls and v1 migration |
+| Authoritative model | 19 Node tests: voting, disconnects, explicit removal/exclusion, capacity, private tokens, bounded movement, drafts, consent locks, appearance persistence, teacher launch idempotence, recovery, timeline progression, credits controls and v1 migration |
 | Variable live class size | 1, 2, 14, 30 and 42 concurrent student connections exercised; no join failures at the 14/30/42 milestones |
 | Names and identity | Duplicate names accepted as different token identities; student reload kept ID, appearance and saved Korean writing |
 | Rabbits | 80-player model capacity test; all 200 generated assigned appearance codes AND rendered front-facing PNGs unique; 200 spawn positions bounded |
@@ -50,3 +50,10 @@ Screenshots are delivered with the task's local output report, including gamepla
 ## Post-deploy verification scope
 
 After Pages publishes, repeat new-asset/script loading, live host creation, a distinct student join, board submission, teacher launch/skip and ending/audio loading against the public URL. The task's final local report records the deployment outcome and exact commit.
+
+## Teacher launch / spinning-bunny follow-up — 2026-12-03
+
+- Added a persistent teacher launch button outside the journal: gathering, voting, countdown override and credits replay are supported. In-flight duplicate commands are ignored, including a stale countdown command arriving after departure.
+- Empty rooms can launch; incomplete writing only requires acknowledging the unfinished count. Votes are never fabricated. Completed reflections and identities survive relaunch.
+- Removed the orbiting paper-rabbit loop from the flight renderer. Paper memories gather and board before takeoff, then stay inside the rocket.
+- Browser checks: empty launch, zero-vote launch with one incomplete student, countdown bypass, relaunch with preserved memories, student-hidden controls, mobile placement and journal close access. Early/mid-flight screenshots showed no orbiting bunny. No JavaScript page errors in these checks.
