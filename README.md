@@ -4,6 +4,12 @@ A classroom picker for a projector. First the order of the groups is set, by an 
 
 Live: https://ji-hun-git.github.io/clawmacine/
 
+<p align="center">
+  <img src="assets/demo.gif" width="100%" alt="Screen recording of Roll Call Crane: the roulette wheel sets the group order, cans drop into the machine, the axolotl on the crane for Group 3 plays with the cans and grabs one, and the can turns round to reveal the student, who is marked present."/>
+</p>
+
+<p align="center"><sub>Recorded round: the wheel sets the order, the crane for Group 3 picks a can, and the revealed student is marked present.</sub></p>
+
 ## A round
 
 1. **Roster.** Add names, set the number of groups (up to 8), paste a list (a line such as `Group 2` starts a new group), shuffle names into groups, or drag a name to another group. Tap a name to mark it absent before the game starts. Each group picks its animal here.
