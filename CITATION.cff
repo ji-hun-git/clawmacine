@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Roll Call Crane (clawmacine), please cite it as below."
+title: "Roll Call Crane: a projector-first classroom picker and Last Class multiplayer reflection activity"
+authors:
+  - family-names: Chae
+    given-names: Jihun
+    affiliation: "KAIST Graduate School of Culture Technology"
+    email: chaejihun@kaist.ac.kr
+date-released: 2026-12-22
+url: "https://github.com/ji-hun-git/clawmacine"
+repository-code: "https://github.com/ji-hun-git/clawmacine"
+keywords:
+  - classroom tool
+  - game studies
+  - interactive web app
+  - matter-js
+  - multiplayer
