@@ -124,3 +124,41 @@ tools/animals.html     every animal in every pose
 tools/cans.html        can preview
 tools/claw.html        claw close-up preview
 ```
+
+## Testing and local verification
+
+Run the Last Class relay and state-machine test suites with Node.js:
+
+```bash
+node --test server/last-class-relay/relay.test.mjs
+node tools/last-class-state.test.cjs
+```
+
+Visual inspection helpers are available under `tools/` (`tools/animals.html`, `tools/cans.html`, `tools/claw.html`).
+
+## Last Class relay architecture
+
+The default Last Class multiplayer transport (`server/last-class-relay/`) uses HTTPS POST polling instead of WebRTC/PeerJS so students on restrictive campus networks can join reliably:
+
+- `POST /v1/rooms/CODE/host` registers or resumes a teacher session using a locally stored host private key.
+- `POST /v1/rooms/CODE/join` creates an isolated student mailbox with its own random private key.
+- `POST /v1/rooms/CODE/poll` batches outgoing messages and reads ordered incoming messages with idempotent message IDs; shared broadcasts are stored once per room in D1 (`server/last-class-relay/schema.sql`).
+- Projectors connect through the same relay with a read-only handshake. See [server/last-class-relay/README.md](server/last-class-relay/README.md) for deployment details.
+
+## Limitations and non-goals
+
+- **No accounts or persistent gradebook:** Roll Call Crane is a projector-first classroom utility. Attendance state lives in the browser session (and optional Last Class recovery backups), not in a permanent student-records database.
+- **Audio and physics budgets:** Heavy physics scenes scale automatically via the built-in quality/lag governor, and browser autoplay policies still require an initial user gesture for sound.
+
+## Contributing, security and changelog
+
+- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security policy: [SECURITY.md](SECURITY.md)
+- Change history: [CHANGELOG.md](CHANGELOG.md)
+- Citation metadata: [CITATION.cff](CITATION.cff)
+
+## Related repositories
+
+- [grok-bot-face](https://github.com/ji-hun-git/grok-bot-face): spring-driven motion UI components, cursor-tracking bot face, and Windows desktop overlays.
+- [universe-25-simulation](https://github.com/ji-hun-git/universe-25-simulation): agent-based simulation of Calhoun's Universe 25 mouse colony.
+- [ai-agent-building-kit](https://github.com/ji-hun-git/ai-agent-building-kit): dependency-free agent harness with `pass^k` evaluation gates.
